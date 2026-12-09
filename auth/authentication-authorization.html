@@ -446,7 +446,7 @@
 <text x="550" y="799" text-anchor="middle" font-size="12" class="msglabel ">⑳ HTML</text>
 </svg>
 </div>
-<figcaption>A で「セッションが無い」と分かり、B で Keycloak にパスワードを確認してもらい、C でトークンを暗号化 Cookie にしまい、D で Cookie から取り出した JWT が Nginx → Nuxt → BFF と渡る。破線は応答。橙は Keycloak との通信、黄は JWT が運ばれる線。</figcaption>
+<figcaption>A で「セッションが無い」と分かり、B で Keycloak にパスワードを確認してもらい、C でトークンを暗号化 Cookie にしまい、D で Cookie から取り出した JWT が Nginx → Nuxt → BFF と渡る。破線はレスポンス。橙は Keycloak との通信、黄は JWT が運ばれる線。</figcaption>
 </figure>
 
 <details class="deep"><summary>20 ステップの説明を開く <small>図の番号と対応</small></summary>
@@ -464,7 +464,7 @@
 <li><span class="num">⑫</span><span>oauth2-proxy はトークン一式を暗号化して Cookie <code><span class="v mono" data-c="_fsl_customer" data-s="_fsl_staff">_fsl_customer</span></code> に入れ、元のページへ戻す。ブラウザが持つのはこの暗号化 Cookie だけで、JWT そのものは見えない。</span></li>
 <li><span class="num">⑬</span><span>もう一度 <code>/</code> を開く。今度は Cookie がある。</span></li>
 <li><span class="num">⑭</span><span>Nginx が再び oauth2-proxy に確認する。</span></li>
-<li><span class="num">⑮</span><span>Cookie を復号できたので 202。応答ヘッダーに access_token（JWT）を載せて Nginx に渡す。</span></li>
+<li><span class="num">⑮</span><span>Cookie を復号できたので 202。レスポンスヘッダーに access_token（JWT）を載せて Nginx に渡す。</span></li>
 <li><span class="num">⑯</span><span>Nginx はその JWT を <code>x-amzn-oidc-accesstoken</code> ヘッダーに入れて Nuxt へ転送する。ALB が付けるのと同じヘッダー名。ブラウザが同名ヘッダーを送ってきても Nginx が必ず上書きする。</span></li>
 <li><span class="num">⑰</span><span>SSR 中の Nuxt は <code>http://bff:8080</code> を直接呼ぶ。Nginx を通らないので、JWT とリクエスト ID は Nuxt 自身が引き継ぐ。</span></li>
 <li><span class="num">⑱</span><span>BFF は JWT の <code>iss</code> を見て検証器を選び、<code>http://keycloak:8080/realms/<span class="v mono" data-c="customer" data-s="staff">customer</span>/protocol/openid-connect/certs</code>（JWKS）から公開鍵を取る。以後はキャッシュ。署名・iss・aud・exp を確かめる。</span></li>
