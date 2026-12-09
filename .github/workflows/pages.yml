@@ -1,0 +1,40 @@
+name: 公開
+
+# このリポジトリのページ（HTML、SVG、CSS）を、そのまま GitHub Pages に公開する。
+# GitHub Pages の設定（Settings → Pages の Source）は「GitHub Actions」で、公開するにはこのワークフローが要る。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 公開するファイルをまとめる
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # リポジトリのルートをそのまま渡す。.git、.github と、名前が . で始まるフォルダ（.agents、.claude）は含まれない
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+
+  deploy:
+    name: GitHub Pages に公開
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment
